@@ -4,7 +4,7 @@ import joblib
 import numpy as np
 
 from skimage.feature import hog, local_binary_pattern
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.svm import SVC
@@ -116,15 +116,25 @@ def main():
         indices, test_size=0.20, random_state=RANDOM_STATE, stratify=y
     )
     y_train, y_test = y[train_idx], y[test_idx]
+    paths_test = np.asarray(paths)[test_idx]
 
     models_dir = ROOT / "models"
+    results_dir = ROOT / "results"
     models_dir.mkdir(exist_ok=True)
+    results_dir.mkdir(exist_ok=True)
 
     def svm():
         return Pipeline([
             ("scaler", StandardScaler()),
             ("classifier", SVC(kernel="rbf", class_weight="balanced"))
         ])
+
+    tuned_svm = GridSearchCV(
+        svm(),
+        param_grid={"classifier__C": [1, 10],
+                    "classifier__gamma": ["scale", 0.0003]},
+        cv=3, scoring="f1", n_jobs=-1
+    )
 
     experiments = [
         ("HOG + SVM", "hog", svm()),
@@ -134,19 +144,30 @@ def main():
             ("scaler", StandardScaler()),
             ("classifier", KNeighborsClassifier(n_neighbors=5))
         ])),
+        ("HOG + LBP + SVM tuned", "hog_lbp", tuned_svm),
     ]
 
     summary = []
     for name, key, model in experiments:
         trained = evaluate(name, model, X[key][train_idx], X[key][test_idx],
                            y_train, y_test)
+        if isinstance(trained, GridSearchCV):
+            print("Best parameters:", trained.best_params_)
+            trained = trained.best_estimator_
+
         safe_name = name.lower().replace(" + ", "_").replace(" ", "_")
         joblib.dump(
             {"model": trained, "feature_type": key,
              "image_size": IMAGE_SIZE, "class_names": CLASS_NAMES},
             models_dir / f"{safe_name}.joblib"
         )
+
         pred = trained.predict(X[key][test_idx])
+        wrong = paths_test[pred != y_test]
+        (results_dir / f"misclassified_{safe_name}.txt").write_text(
+            "\n".join(wrong), encoding="utf-8"
+        )
+
         p, r, f1, _ = precision_recall_fscore_support(
             y_test, pred, average="binary", zero_division=0
         )

@@ -1,1 +1,35 @@
 # CT-SCAN
+# Brain Tumor MRI Classification (HOG + LBP + SVM/KNN)
+
+Binary classification (tumor / no tumor) of brain MRI images using
+hand-crafted features and classical machine learning.
+
+## Dataset
+Brain Tumor MRI Dataset (Kaggle, CC BY 4.0): glioma, meningioma and
+pituitary images are merged into `tumor`; `notumor` is `no_tumor`.
+The dataset is not included in this repository.
+
+## How to run
+1. Download the dataset and unzip it into `brain_tumor_mri/`
+2. `pip install opencv-python scikit-image scikit-learn joblib numpy`
+3. `python src/prepare.py`   (builds `dataset/tumor` and `dataset/no_tumor`)
+4. `python src/train.py`     (trains 5 models, saves them in `models/`)
+5. `python src/predict.py path/to/image.jpg`
+
+## Methods
+- Images: grayscale, resized to 128x128
+- Features: HOG (shape), LBP histogram (texture), HOG+LBP
+- Models: RBF SVM, KNN (k=5), SVM tuned with GridSearchCV
+- Split: 80/20 stratified
+
+## Results
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| (paste the summary from train.py) | | | | |
+
+## Limitations
+- No patient IDs, so the image-level split may leak near-identical
+  slices into both train and test sets and inflate scores.
+- All no-tumor images come from one source dataset, so a model may
+  partly learn image style instead of tumors.
+- Educational project, not a medical tool.
