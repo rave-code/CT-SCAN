@@ -4,6 +4,7 @@ import math
 import os
 import random
 import tkinter as tk
+from pathlib import Path
 from tkinter import filedialog, messagebox
 from tkinter import font as tkfont
 
@@ -16,10 +17,7 @@ from train import ROOT, extract_features, load_gray_image
 
 MODELS = {
     "HOG + LBP + SVM (tuned)": "hog_lbp_svm_tuned",
-    "HOG + LBP + SVM": "hog_lbp_svm",
     "HOG + LBP + KNN": "hog_lbp_knn",
-    "HOG + SVM": "hog_svm",
-    "LBP + SVM": "lbp_svm",
 }
 PREVIEW_SIZE = 310
 ASSETS = ROOT / "assets"
@@ -387,7 +385,10 @@ class App(tk.Tk):
                      border=(255, 255, 255, 51), shadow=None), W - 14 - pw, 4)
         self.text(W - 14 - pw / 2, 13, "localhost : offline", 10, False, "#e8f6ff", "center")
 
-        mas = load_asset("delfin.png")
+        try:
+            mas = Image.open(Path(__file__).resolve().parent / "icon.png").convert("RGBA")
+        except (OSError, ValueError):
+            mas = None
         if mas is not None:
             mas = mas.resize((int(mas.width * 80 / mas.height), 80), RS)
         else:
