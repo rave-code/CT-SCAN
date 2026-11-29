@@ -23,11 +23,14 @@ The dataset is not included in this repository.
 - Split: 80/20 stratified
 
 ## Results
-HOG + SVM | accuracy=0.9750 | precision=0.9842 | recall=0.9824 | f1=0.9833
-LBP + SVM | accuracy=0.9215 | precision=0.9782 | recall=0.9157 | f1=0.9460
-HOG + LBP + SVM | accuracy=0.9750 | precision=0.9842 | recall=0.9824 | f1=0.9833
-HOG + LBP + KNN | accuracy=0.9618 | precision=0.9794 | recall=0.9694 | f1=0.9744
-HOG + LBP + SVM tuned | accuracy=0.9778 | precision=0.9843 | recall=0.9861 | f1=0.9852
+
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| HOG + SVM | 0.9750 | 0.9842 | 0.9824 | 0.9833 |
+| LBP + SVM | 0.9215 | 0.9782 | 0.9157 | 0.9460 |
+| HOG + LBP + SVM | 0.9750 | 0.9842 | 0.9824 | 0.9833 |
+| HOG + LBP + KNN | 0.9618 | 0.9794 | 0.9694 | 0.9744 |
+| **HOG + LBP + SVM (tuned)** | **0.9778** | **0.9843** | **0.9861** | **0.9852** |
 
 ## Limitations
 - No patient IDs, so the image-level split may leak near-identical
