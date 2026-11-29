@@ -109,8 +109,6 @@ def main():
     if len(np.unique(y)) != 2:
         raise ValueError("Both classes must contain readable images.")
 
-    # Image-level split: a classroom fallback. Prefer a patient-grouped
-    # split if patient IDs are available.
     indices = np.arange(len(y))
     train_idx, test_idx = train_test_split(
         indices, test_size=0.20, random_state=RANDOM_STATE, stratify=y
