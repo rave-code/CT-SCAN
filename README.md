@@ -23,9 +23,11 @@ The dataset is not included in this repository.
 - Split: 80/20 stratified
 
 ## Results
-| Model | Accuracy | Precision | Recall | F1 |
-|---|---|---|---|---|
-| (paste the summary from train.py) | | | | |
+HOG + SVM | accuracy=0.9750 | precision=0.9842 | recall=0.9824 | f1=0.9833
+LBP + SVM | accuracy=0.9215 | precision=0.9782 | recall=0.9157 | f1=0.9460
+HOG + LBP + SVM | accuracy=0.9750 | precision=0.9842 | recall=0.9824 | f1=0.9833
+HOG + LBP + KNN | accuracy=0.9618 | precision=0.9794 | recall=0.9694 | f1=0.9744
+HOG + LBP + SVM tuned | accuracy=0.9778 | precision=0.9843 | recall=0.9861 | f1=0.9852
 
 ## Limitations
 - No patient IDs, so the image-level split may leak near-identical
