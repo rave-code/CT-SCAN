@@ -1,8 +1,3 @@
-#app.py
-# Brain Tumor MRI Classifier - Frutiger Aero skin.
-# The whole window is drawn on one Canvas with PIL-generated gradients
-# (glass panels, glossy buttons, orbs, bubbles) taken from the Aqua Blog design.
-
 import base64
 import io
 import math
@@ -29,10 +24,9 @@ MODELS = {
 PREVIEW_SIZE = 310
 ASSETS = ROOT / "assets"
 
-# ---------------------------------------------------------------- design tokens
 W, H = 900, 640
 HDR_H, BC_H, FT_H = 148, 24, 40
-PAD = 10                      # transparent margin around boxes (room for shadows)
+PAD = 10                     
 FONT = "Tahoma"
 RS = Image.Resampling.LANCZOS
 
@@ -54,8 +48,6 @@ BADGES = [
     ("educational", (48, 192, 168), (16, 120, 136)),
 ]
 
-
-# ---------------------------------------------------------------- image helpers
 def photo(img):
     buf = io.BytesIO()
     img.save(buf, "PNG")
@@ -266,8 +258,6 @@ def load_asset(name):
 def short(name, n=30):
     return name if len(name) <= n else name[:n - 3] + "..."
 
-
-# ---------------------------------------------------------------- the app
 class App(tk.Tk):
     def __init__(self, available):
         super().__init__()
@@ -281,10 +271,10 @@ class App(tk.Tk):
         self.path = None
         self.count = 0
         self.tab = "home"
-        self.result = None          # None | "tumor" | "ok"
+        self.result = None          
         self.has_preview = False
         self.t = 0.0
-        self.refs = []              # keep PhotoImages alive
+        self.refs = []              
         self.fonts = {}
         self.shadows = {}
         self.preview_photo = None
@@ -297,7 +287,6 @@ class App(tk.Tk):
         self.bind("<Control-o>", lambda _e: self.choose_image())
         self.animate()
 
-    # ------------------------------------------------------------ small helpers
     def img(self, pil):
         p = photo(pil)
         self.refs.append(p)
@@ -359,7 +348,6 @@ class App(tk.Tk):
         return self.text(x + 36, y + 14, title, 11, True, "#ffffff", "w",
                          shadow=(0, 1, "#2a6aaa"))
 
-    # ------------------------------------------------------------ build the scene
     def build(self):
         bg = grad(W, H, [(0, (204, 238, 255, 255)), (0.25, (184, 232, 248, 255)),
                          (0.55, (192, 240, 224, 255)), (1, (184, 216, 255, 255))],
@@ -388,7 +376,6 @@ class App(tk.Tk):
 
     def build_header(self):
         cv = self.cv
-        # title bar
         for i, key in enumerate([((255, 144, 144), (216, 32, 32)),
                                  ((255, 224, 128), (216, 160, 16)),
                                  ((144, 240, 128), (40, 176, 24))]):
@@ -400,7 +387,6 @@ class App(tk.Tk):
                      border=(255, 255, 255, 51), shadow=None), W - 14 - pw, 4)
         self.text(W - 14 - pw / 2, 13, "localhost : offline", 10, False, "#e8f6ff", "center")
 
-        # mascot
         mas = load_asset("delfin.png")
         if mas is not None:
             mas = mas.resize((int(mas.width * 80 / mas.height), 80), RS)
@@ -410,7 +396,7 @@ class App(tk.Tk):
         self.mascot_xy = (18 - 12, 33 - 12)
         self.mascot = cv.create_image(*self.mascot_xy, image=self.img(mas), anchor="nw")
 
-        # name + description
+
         tx = 148
         f = self.font(26, True)
         self.text(tx, 46, "brain tumor ", 26, True, "#ffffff", "w", shadow=(0, 2, "#5aa6dc"))
@@ -420,7 +406,6 @@ class App(tk.Tk):
                           "classic machine learning: HOG + LBP features with SVM and KNN.",
                   12, False, "#f0faff", "nw", shadow=(0, 1, "#3f8fd0"))
 
-        # badges
         x = tx
         for label, top, bot in BADGES:
             bw = self.font(10, True).measure(label) + 20
@@ -430,7 +415,6 @@ class App(tk.Tk):
                       shadow=(0, 1, "#2a70a8"))
             x += bw + 6
 
-        # nav tabs
         x = 16
         for key, label in [("home", "classify"), ("about", "about")]:
             w = 88
@@ -453,7 +437,6 @@ class App(tk.Tk):
         self.tri(sx, cy, 5, LIGHT)
         self.crumb = self.text(sx + 9, cy, "Classify", 11, True, DARK, "w")
 
-    # ---- main panel (home + about tabs)
     def build_main(self):
         x0, y0, w, h = 14, 184, 588, 408
         self.put(panel(w, h), x0, y0)
@@ -464,7 +447,6 @@ class App(tk.Tk):
 
     def build_home(self):
         cv = self.cv
-        # preview frame
         frame = box(320, 320, ([(0, (184, 240, 248, 255)), (0.4, (128, 216, 240, 255)),
                                 (1, (160, 232, 208, 255))], 135),
                     r=8, gloss=0.35, border=(255, 255, 255, 178), ss=2,
@@ -477,7 +459,6 @@ class App(tk.Tk):
         self.preview_item = cv.create_image(190, 386, anchor="center", state="hidden")
         self.caption = self.text(190, 566, "", 10, False, LIGHT, "center")
 
-        # model rows
         rx, rw = 372, 214
         self.text(rx, 234, "choose a model", 11, True, MID, "w", tags=("hs",))
         shadow = (40, 120, 200, 22)
@@ -506,7 +487,6 @@ class App(tk.Tk):
             cv.tag_bind(tag, "<Leave>", lambda _e, k=i: self.row_hover(k, False), add="+")
             self.hand(tag)
 
-        # choose-image button
         bx, by, bw, bh = rx, 418, rw, 34
         self.btn_img = {
             "normal": self.img(button(bw, bh, (128, 200, 248), (40, 136, 216))),
@@ -528,7 +508,6 @@ class App(tk.Tk):
         cv.tag_bind("btn", "<ButtonRelease-1>", self.btn_release)
         self.hand("btn")
 
-        # result pill
         self.res_img = {
             "tumor": self.put(box(rw, 40, V((255, 150, 128), (200, 40, 32)), r=20, gloss=0.45,
                                   border=(255, 255, 255, 140), shadow=(160, 30, 20, 70),
@@ -571,12 +550,10 @@ class App(tk.Tk):
             self.raw(orb(9, *ORB[color]), 42, y + 10, tags=("as",))
             self.text(60, y + 14, label, 11, False, MID, "w", tags=("as",))
 
-    # ---- sidebar
     def build_sidebar(self):
         cv = self.cv
         x, w = 614, 272
 
-        # status
         self.put(panel(w, 96), x, 184)
         self.head(x, 184, "status", "blue")
         self.raw(orb(10, (160, 255, 128), (48, 208, 32)), x + 16, 224)
@@ -584,7 +561,6 @@ class App(tk.Tk):
         self.text(x + 16, 250, f"models loaded: {len(self.names)}", 11, False, MID, "w")
         self.last = self.text(x + 16, 268, "last image: none", 10, False, LIGHT, "w")
 
-        # how it works
         self.put(panel(w, 176), x, 290)
         self.head(x, 290, "how it works", "green")
         steps = [("blue", "the image is converted to grayscale"),
@@ -597,7 +573,6 @@ class App(tk.Tk):
             if i < len(steps) - 1:
                 cv.create_line(x + 14, y + 36, x + w - 14, y + 36, fill="#a9d9f8", dash=(2, 3))
 
-        # counter
         self.put(panel(w, 116), x, 476)
         self.head(x, 476, "scans", "pink")
         self.put(box(w - 32, 44, ([(0, (200, 240, 255, 128)), (1, (180, 230, 252, 128))], 135),
@@ -620,7 +595,6 @@ class App(tk.Tk):
             item = self.raw(orb(24, *ORB[key]), ox, oy)
             self.orbs.append((item, ox, oy))
 
-    # ------------------------------------------------------------ state -> visuals
     def sync(self):
         cv = self.cv
         home = self.tab == "home"
@@ -670,7 +644,6 @@ class App(tk.Tk):
         self.cv.itemconfigure(self.btn, image=self.btn_img["hover"])
         self.choose_image()
 
-    # ------------------------------------------------------------ animation
     def move_bubbles(self, dt):
         for b in self.bubbles:
             b["y"] -= b["v"] * dt
@@ -688,7 +661,6 @@ class App(tk.Tk):
             self.cv.coords(item, ox, oy - 3 * math.sin(self.t * 2.5 + k * 0.9))
         self.after(40, self.animate)
 
-    # ------------------------------------------------------------ app logic
     def choose_image(self):
         path = filedialog.askopenfilename(
             title="Choose an MRI image",
