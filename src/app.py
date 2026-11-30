@@ -20,7 +20,7 @@ MODELS = {
     "HOG + LBP + KNN": "hog_lbp_knn",
 }
 PREVIEW_SIZE = 310
-ASSETS = ROOT / "assets"
+ASSETS = Path(__file__).resolve().parent
 
 W, H = 900, 640
 HDR_H, BC_H, FT_H = 148, 24, 40
@@ -525,7 +525,10 @@ class App(tk.Tk):
                                 justify="center")
 
     def build_about(self):
-        banner = load_asset("banner.jpg")
+        try:
+            banner = Image.open(Path(__file__).resolve().parent / "banner.jpg")
+        except (OSError, ValueError):
+            banner = None
         if banner is not None:
             hero = ImageOps.fit(banner.convert("RGB"), (552, 110), RS).convert("RGBA")
         else:
@@ -533,18 +536,18 @@ class App(tk.Tk):
         hero.alpha_composite(grad(552, 44, [(0, (255, 255, 255, 90)), (1, (255, 255, 255, 0))]))
         self.raw(rounded(hero, 8, (255, 255, 255, 190)), 30, 224, tags=("as",))
         self.text(30, 346, "this app looks at a brain MRI slice and tells you whether the "
-                           "selected model sees a tumor. it uses classic machine learning on "
-                           "hand-made image features (HOG and LBP) with SVM and KNN "
-                           "classifiers, trained locally on the dataset in this project.",
-                  12, False, MID, "nw", tags=("as",), width=552)
+                            "selected model sees a tumor. it uses classic machine learning on "
+                            "hand-made image features (HOG and LBP) with SVM and KNN "
+                            "classifiers, trained locally on the dataset in this project.",
+                    12, False, MID, "nw", tags=("as",), width=552)
         facts = [
             ("blue", "input: an MRI image (jpg, png, bmp, tif)"),
             ("aqua", "features: HOG for shapes, LBP for texture"),
-            ("green", "models: SVM, tuned SVM and KNN - switch any time"),
+            ("green", "models: tuned SVM and KNN - switch any time"),
             ("pink", "output: tumor / no tumor - not a medical diagnosis"),
         ]
         row = box(552, 28, FLAT((255, 255, 255, 102)), r=7, border=(160, 210, 245, 80),
-                  shadow=None)
+                    shadow=None)
         for i, (color, label) in enumerate(facts):
             y = 424 + i * 32
             self.put(row, 30, y, tags=("as",))
