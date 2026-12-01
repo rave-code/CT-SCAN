@@ -339,6 +339,7 @@ class App(tk.Tk):
         self.cv.tag_bind(tag, "<Enter>", lambda _e: self.cv.config(cursor="hand2"), add="+")
         self.cv.tag_bind(tag, "<Leave>", lambda _e: self.cv.config(cursor=""), add="+")
 
+    #interface
     def head(self, x, y, title, color):
         """Glass-panel title bar contents: orb + white title."""
         c1, c2 = ORB[color]
@@ -417,6 +418,7 @@ class App(tk.Tk):
             x += bw + 6
 
         x = 16
+        
         for key, label in [("home", "classify"), ("about", "about")]:
             w = 88
             on_tags = (f"tab_{key}_on", f"tabbtn_{key}")
@@ -446,6 +448,7 @@ class App(tk.Tk):
         self.build_home()
         self.build_about()
 
+    
     def build_home(self):
         cv = self.cv
         frame = box(320, 320, ([(0, (184, 240, 248, 255)), (0.4, (128, 216, 240, 255)),
