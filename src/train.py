@@ -53,11 +53,11 @@ def extract_lbp_histogram(image):
 def extract_features(image):
     h = extract_hog(image)
     l = extract_lbp_histogram(image)
-    return {"hog": h, "lbp": l, "hog_lbp": np.concatenate([h, l])}
+    return {"hog_lbp": np.concatenate([h, l])}
 
 
 def load_dataset():
-    features = {"hog": [], "lbp": [], "hog_lbp": []}
+    features = {"hog_lbp": []}
     labels = []
     paths = []
 
@@ -135,9 +135,6 @@ def main():
     )
 
     experiments = [
-        ("HOG + SVM", "hog", svm()),
-        ("LBP + SVM", "lbp", svm()),
-        ("HOG + LBP + SVM", "hog_lbp", svm()),
         ("HOG + LBP + KNN", "hog_lbp", Pipeline([
             ("scaler", StandardScaler()),
             ("classifier", KNeighborsClassifier(n_neighbors=5))
