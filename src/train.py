@@ -16,7 +16,7 @@ from sklearn.metrics import (
 
 ROOT = Path(__file__).resolve().parent
 if not (ROOT / "dataset").exists():
-    ROOT = ROOT.parent          # script is inside src\
+    ROOT = ROOT.parent          
 
 DATASET = ROOT / "dataset"
 IMAGE_SIZE = (128, 128)
