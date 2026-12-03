@@ -35,4 +35,4 @@ The dataset is not included in this repository.
   slices into both train and test sets and inflate scores.
 - All no-tumor images come from one source dataset, so a model may
   partly learn image style instead of tumors.
-- Educational project, not a medical tool.
+- Educational project and not a medical tool.
