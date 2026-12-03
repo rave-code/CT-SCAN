@@ -13,22 +13,20 @@ The dataset is not included in this repository.
 1. Download the dataset and unzip it into `brain_tumor_mri/`
 2. `pip install opencv-python scikit-image scikit-learn joblib numpy`
 3. `python src/prepare.py`   (builds `dataset/tumor` and `dataset/no_tumor`)
-4. `python src/train.py`     (trains 5 models, saves them in `models/`)
-5. `python src/predict.py path/to/image.jpg`
+4. `python src/train.py`     (trains 2 models, saves them in `models/`)
+5. `python src/predict.py path/to/image.jpg [hog_lbp_svm_tuned|hog_lbp_knn]`
+6. `python src/app.py`       (desktop interface, 2 models)
 
 ## Methods
 - Images: grayscale, resized to 128x128
-- Features: HOG (shape), LBP histogram (texture), HOG+LBP
-- Models: RBF SVM, KNN (k=5), SVM tuned with GridSearchCV
+- Features: HOG (shape) + LBP histogram (texture), concatenated
+- Models: KNN (k=5) and RBF SVM tuned with GridSearchCV
 - Split: 80/20 stratified
 
 ## Results
 
 | Model | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|
-| HOG + SVM | 0.9750 | 0.9842 | 0.9824 | 0.9833 |
-| LBP + SVM | 0.9215 | 0.9782 | 0.9157 | 0.9460 |
-| HOG + LBP + SVM | 0.9750 | 0.9842 | 0.9824 | 0.9833 |
 | HOG + LBP + KNN | 0.9618 | 0.9794 | 0.9694 | 0.9744 |
 | **HOG + LBP + SVM (tuned)** | **0.9778** | **0.9843** | **0.9861** | **0.9852** |
 
